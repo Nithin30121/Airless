@@ -1,105 +1,72 @@
-# AIR LIFT — Aerial Payload Monitoring Dashboard (Phase 1)
+# CanSat Ground Station — Telemetry Console (AIR LIFT)
 
-**Organization:** KLSAT — Satellite and Automation Club (K L University)  
-**Mission ID:** `AIRLIFT-001`  
-**Mode:** Phase 1 — **Simulated Telemetry Only** (No Backend / No Hardware Actuation)
+A clean, competition-ready **light-themed CanSat Ground Station** dashboard with **red primary accent** designed for real-time LoRa telemetry monitoring via a Python **FastAPI + PySerial WebSocket** backend.
 
-AIR LIFT is a responsive, aerospace mission-control frontend dashboard built to monitor a drone-based aerial payload transportation and two-stage parachute recovery mission (target release altitude: **~120 metres**).
+> **Important:** When no live hardware receiver is connected, the dashboard truthfully shows `DISCONNECTED` and clearly labels all offline test readings as **DEMONSTRATION DATA**. It never reports a connected hardware status unless an active WebSocket connection to the receiver is open.
 
-> **Important Notice:** All telemetry readings, GPS coordinates, sensor health indicators, mission timestamps, and parachute deployment events displayed in Phase 1 are **simulated / illustrative demonstration data**. This dashboard is strictly for **monitoring and visualization** and does **not** include payload release controls, parachute activation controls, or real flight-control logic.
+---
+
+## Key Features
+
+- **Light Aerospace UI**: High-contrast light background, dark readable text, red accent for critical statuses/alerts, responsive laptop layout.
+- **Flight Information**: Live Flight Status (`ON PAD`, `RELEASED`, `DESCENDING`, `LANDED`), received packet count, lost packet count, and latest packet timestamp.
+- **Environmental Telemetry**: Altitude (`m`), atmospheric pressure (`hPa`), and temperature (`°C`).
+- **Motion Telemetry**: Acceleration `Ax`, `Ay`, `Az` (`m/s²`) and gyroscope `Gx`, `Gy`, `Gz` (`°/s`).
+- **Communication Monitoring**: Truthful WebSocket receiver status, last received packet, total received, lost packets (sequence gap detection), reception rate (`%`), corrupted/skipped packet count, and stale-link warnings.
+- **Live Graphs** (dedicated **Live Graphs** tab + Ground Station overview):
+  - Altitude vs Time (`m`)
+  - Temperature vs Time (`°C`)
+  - Pressure vs Time (`hPa`)
+  - Acceleration `X, Y, Z` (`m/s²`)
+  - Gyroscope `Gx, Gy, Gz` (`°/s`)
+- **Live Telemetry Table**: Packet `#`, Timestamp, Altitude, Pressure, Temperature, `Ax`, `Ay`, `Az`, `Gx`, `Gy`, `Gz`, and Flight Status. Scrollable history back to packet `#1` with **All** shown by default and **Export CSV**.
+- **Fault-Tolerant Parsing**: Safely validates incoming JSON packets and handles malformed, missing, or non-numeric fields without crashing.
 
 ---
 
 ## Tech Stack
 
 - **React 18** + **Vite 6**
-- **Tailwind CSS 3** (custom dark aerospace design system)
-- **Recharts** (live interactive telemetry charts)
-- **React Leaflet** + **Leaflet** (GPS tracking map with simulated flight path & tactical grid mode)
-- **Lucide React** (mission-control iconography)
+- **Tailwind CSS 3**
+- **Recharts** (live labelled graphs)
+- **Lucide React** (icons)
 
 ---
 
-## Features
+## WebSocket Backend Packet Format
 
-1. **Mission Overview** — Mission identity (`AIR LIFT / AIRLIFT-001`), live status, MET clock, drone/payload status, battery reserve, 6-stage mission progress indicator, live altitude profile, SVG recovery visualizer, subsystem health matrix, and alert feed.
-2. **Flight Telemetry** — Live metric cards for altitude, vertical velocity, 3-axis acceleration (X, Y, Z), resultant g-load, temperature, and atmospheric pressure, plus dynamic Recharts plots (Altitude vs Time, Velocity vs Time, Acceleration vs Time with axis toggles).
-3. **Sensor Monitoring** — Subsystem health cards for IMU, GPS, Barometer, Temperature, Battery BMS, and RF Telemetry Link, plus battery discharge and barometric pressure trend charts.
-4. **GPS Tracking** — Interactive React Leaflet map with Dark Matter & Tactical Grid overlay modes, simulated launch pad, drone flight path, payload descent track, live latitude/longitude/range/bearing readouts, and clear simulated-data badges.
-5. **Payload & Recovery** — Read-only 6-stage mission-state timeline, status cards for attachment/release/drogue/main parachutes/descent speed/landing status, live animated SVG recovery column, and post-release descent velocity comparison.
-6. **Mission Logs & Alerts** — Auto-updating timestamped event table with search, severity filter, category filter, CSV/JSON export, and interactive alert acknowledgment panel.
-7. **Settings** — Playback speed (`0.5x / 1x / 2x / 4x`), refresh rate, auto-loop toggle, quick stage jump buttons, Metric/Imperial unit switcher, demo fault injection toggles (*Low Battery*, *GPS Loss*, *Comm Lost*, *IMU Malfunction*), and a Phase 2 FastAPI WebSocket adapter blueprint.
+Default endpoint: `ws://localhost:8000/ws/telemetry` (configurable directly in the **Communication Monitoring** panel).
+
+```json
+{
+  "packet_no": 102,
+  "timestamp": "00:01:42",
+  "altitude": 37.9,
+  "pressure": 1010.9,
+  "temperature": 34.77,
+  "accel_x": -0.42,
+  "accel_y": 0.88,
+  "accel_z": 9.71,
+  "gyro_x": 0.97,
+  "gyro_y": -1.34,
+  "gyro_z": 0.25,
+  "flight_status": "DESCENDING"
+}
+```
 
 ---
 
 ## Getting Started
 
-### Prerequisites
-
-- **Node.js** >= 18
-- **npm** >= 9
-
-### Installation & Running
-
 ```bash
 # Install dependencies
 npm install
 
-# Start the development server
+# Run locally
 npm run dev
-```
 
-Open the local URL printed by Vite (default: `http://localhost:5173`).
-
-### Production Build
-
-```bash
+# Build for production
 npm run build
-npm run preview
 ```
 
----
-
-## Project Structure
-
-```text
-src/
-  services/
-    telemetryAdapter.js    # Clean adapter interface (Mock now, FastAPI WS ready)
-  data/
-    mockData.js            # Mission config, stage definitions, physics-consistent mock generator
-  hooks/
-    useSimulation.js       # Simulation controller (start/pause/reset/speed/faults/logs/alerts)
-  utils/
-    formatters.js          # Time, unit conversion, coordinate & distance helpers
-  components/
-    Sidebar.jsx
-    Header.jsx
-    MetricCard.jsx
-    TelemetryChart.jsx
-    StatusBadge.jsx
-    AlertPanel.jsx
-    MissionTimeline.jsx
-    CanisterVisualizer.jsx
-  pages/
-    Overview.jsx
-    Telemetry.jsx
-    Sensors.jsx
-    GPSTracking.jsx
-    PayloadRecovery.jsx
-    MissionLogs.jsx
-    Settings.jsx
-  App.jsx
-  main.jsx
-  index.css
-```
-
----
-
-## Future Hardware Integration (Phase 2)
-
-UI components are fully decoupled from data generation through `src/services/telemetryAdapter.js`. To connect real telemetry received from a microcontroller via a **FastAPI + WebSockets** backend:
-
-1. Implement a `WebSocketTelemetryAdapter` emitting frames matching `TELEMETRY_SCHEMA_EXAMPLE`.
-2. Swap the adapter inside `src/hooks/useSimulation.js` (or introduce a `useTelemetryStream` hook implementing the same return shape).
-3. No changes to UI components or charts are required.
+Open `http://localhost:5173`.

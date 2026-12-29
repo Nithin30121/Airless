@@ -341,6 +341,8 @@ export default function Overview({
 
           <div className="flex flex-wrap items-center gap-2">
             <input
+              id="ws-url"
+              name="ws-url"
               type="text"
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
