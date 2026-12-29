@@ -3,22 +3,34 @@ import {
   altitudeUnit,
   convertAltitude,
   convertTemp,
-  convertVelocity,
   tempUnit,
-  velocityUnit,
 } from '../utils/formatters.js';
 import TelemetryChart from '../components/TelemetryChart.jsx';
 
-export default function Graphs({ history, unitSystem, showGrid }) {
+export default function Graphs({
+  history,
+  dataSourceMode = 'demo',
+  unitSystem,
+  showGrid,
+}) {
+  const isDemo = dataSourceMode !== 'live';
+
   const chartData = useMemo(
     () =>
       history.map((h) => ({
         timestampSec: h.timestampSec,
-        altitude: Number(convertAltitude(h.altitudeM, unitSystem).toFixed(2)),
-        droneAltitude: Number(convertAltitude(h.droneAltitudeM, unitSystem).toFixed(2)),
-        velocity: Number(convertVelocity(h.verticalVelocityMps, unitSystem).toFixed(2)),
-        pressure: Number(h.pressureHpa.toFixed(2)),
-        temperature: Number(convertTemp(h.temperatureC, unitSystem).toFixed(2)),
+        altitude:
+          h.altitudeM !== null && h.altitudeM !== undefined
+            ? Number(convertAltitude(h.altitudeM, unitSystem).toFixed(2))
+            : null,
+        temperature:
+          h.temperatureC !== null && h.temperatureC !== undefined
+            ? Number(convertTemp(h.temperatureC, unitSystem).toFixed(2))
+            : null,
+        pressure:
+          h.pressureHpa !== null && h.pressureHpa !== undefined
+            ? Number(Number(h.pressureHpa).toFixed(2))
+            : null,
         accelX: h.accelX,
         accelY: h.accelY,
         accelZ: h.accelZ,
@@ -30,126 +42,90 @@ export default function Graphs({ history, unitSystem, showGrid }) {
   );
 
   const altU = altitudeUnit(unitSystem);
-  const velU = velocityUnit(unitSystem);
   const tmpU = tempUnit(unitSystem);
 
   return (
     <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
       <TelemetryChart
         title="Altitude vs Time"
-        subtitle={`Payload & carrier altitude (${altU})`}
         data={chartData}
+        type="area"
+        xLabel="Time (s)"
         yUnit={altU}
-        yDomain={[0, Math.round(convertAltitude(135, unitSystem))]}
-        height={290}
+        yLabel={`Altitude (${altU})`}
+        height={300}
         showGrid={showGrid}
-        referenceLines={[
-          {
-            y: convertAltitude(120, unitSystem),
-            color: '#22D3EE',
-            label: 'TARGET',
-            position: 'insideTopRight',
-          },
-        ]}
-        series={[
-          {
-            key: 'droneAltitude',
-            name: 'Drone Alt',
-            color: '#38BDF8',
-            dashed: true,
-            fill: false,
-            strokeWidth: 1.8,
-          },
-          {
-            key: 'altitude',
-            name: 'Payload Alt',
-            color: '#10B981',
-            strokeWidth: 2.3,
-          },
-        ]}
-      />
-
-      <TelemetryChart
-        title="Velocity vs Time"
-        subtitle={`Vertical velocity (${velU})`}
-        data={chartData}
-        yUnit={velU}
-        height={290}
-        showGrid={showGrid}
-        referenceLines={[
-          { y: 0, color: '#64748B', label: '0', position: 'insideBottomLeft' },
-        ]}
-        series={[
-          {
-            key: 'velocity',
-            name: 'Vertical Velocity',
-            color: '#22D3EE',
-            strokeWidth: 2.2,
-          },
-        ]}
-      />
-
-      <TelemetryChart
-        title="Acceleration vs Time (Ax, Ay, Az)"
-        subtitle="3-axis linear acceleration (m/s²)"
-        data={chartData}
-        type="line"
-        yUnit="m/s²"
-        height={290}
-        showGrid={showGrid}
-        referenceLines={[
-          { y: 9.81, color: '#10B981', label: '1g (9.81)', position: 'insideTopRight' },
-        ]}
-        series={[
-          { key: 'accelX', name: 'Ax', color: '#22D3EE', strokeWidth: 1.9 },
-          { key: 'accelY', name: 'Ay', color: '#A78BFA', strokeWidth: 1.9 },
-          { key: 'accelZ', name: 'Az', color: '#10B981', strokeWidth: 2.2 },
-        ]}
-      />
-
-      <TelemetryChart
-        title="Gyroscope vs Time (Gx, Gy, Gz)"
-        subtitle="3-axis angular rate (°/s)"
-        data={chartData}
-        type="line"
-        yUnit="°/s"
-        height={290}
-        showGrid={showGrid}
-        referenceLines={[
-          { y: 0, color: '#64748B', label: '0', position: 'insideBottomLeft' },
-        ]}
-        series={[
-          { key: 'gyroX', name: 'Gx', color: '#38BDF8', strokeWidth: 1.9 },
-          { key: 'gyroY', name: 'Gy', color: '#F59E0B', strokeWidth: 1.9 },
-          { key: 'gyroZ', name: 'Gz', color: '#F472B6', strokeWidth: 1.9 },
-        ]}
-      />
-
-      <TelemetryChart
-        title="Pressure vs Time"
-        subtitle="Atmospheric pressure (hPa)"
-        data={chartData}
-        type="line"
-        yUnit="hPa"
-        height={290}
-        showGrid={showGrid}
-        series={[
-          { key: 'pressure', name: 'Pressure', color: '#A78BFA', strokeWidth: 2.2 },
-        ]}
+        isDemo={isDemo}
+        series={[{ key: 'altitude', name: `Altitude (${altU})`, color: '#DC2626' }]}
       />
 
       <TelemetryChart
         title="Temperature vs Time"
-        subtitle={`Ambient temperature (${tmpU})`}
         data={chartData}
         type="line"
+        xLabel="Time (s)"
         yUnit={tmpU}
-        height={290}
+        yLabel={`Temp (${tmpU})`}
+        height={300}
         showGrid={showGrid}
+        isDemo={isDemo}
+        series={[{ key: 'temperature', name: `Temperature (${tmpU})`, color: '#B45309' }]}
+      />
+
+      <TelemetryChart
+        title="Pressure vs Time"
+        data={chartData}
+        type="line"
+        xLabel="Time (s)"
+        yUnit="hPa"
+        yLabel="Pressure (hPa)"
+        height={300}
+        showGrid={showGrid}
+        isDemo={isDemo}
+        series={[{ key: 'pressure', name: 'Pressure (hPa)', color: '#1D4ED8' }]}
+      />
+
+      <TelemetryChart
+        title="Acceleration (X, Y, Z)"
+        data={chartData}
+        type="line"
+        xLabel="Time (s)"
+        yUnit="m/s²"
+        yLabel="Accel (m/s²)"
+        height={300}
+        showGrid={showGrid}
+        isDemo={isDemo}
+        referenceLines={[
+          { y: 9.81, color: '#64748B', label: '1g (9.81)' },
+        ]}
         series={[
-          { key: 'temperature', name: 'Temperature', color: '#F59E0B', strokeWidth: 2.2 },
+          { key: 'accelX', name: 'Ax (m/s²)', color: '#DC2626', strokeWidth: 2 },
+          { key: 'accelY', name: 'Ay (m/s²)', color: '#1D4ED8', strokeWidth: 2 },
+          { key: 'accelZ', name: 'Az (m/s²)', color: '#15803D', strokeWidth: 2.2 },
         ]}
       />
+
+      <div className="xl:col-span-2">
+        <TelemetryChart
+          title="Gyroscope (Gx, Gy, Gz)"
+          data={chartData}
+          type="line"
+          xLabel="Time (s)"
+          yUnit="°/s"
+          yLabel="Rate (°/s)"
+          height={300}
+          showGrid={showGrid}
+          isDemo={isDemo}
+          referenceLines={[
+            { y: 0, color: '#64748B', label: '0' },
+          ]}
+          series={[
+            { key: 'gyroX', name: 'Gx (°/s)', color: '#DC2626', strokeWidth: 2 },
+            { key: 'gyroY', name: 'Gy (°/s)', color: '#0F172A', strokeWidth: 2 },
+            { key: 'gyroZ', name: 'Gz (°/s)', color: '#0369A1', strokeWidth: 2 },
+          ]}
+        />
+      </div>
     </div>
   );
 }

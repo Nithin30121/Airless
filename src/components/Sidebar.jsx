@@ -1,26 +1,20 @@
 import React from 'react';
 import {
   Activity,
-  Cpu,
   LayoutDashboard,
   LineChart,
-  MapPin,
   ScrollText,
   Settings,
-  Umbrella,
+  Table2,
   X,
 } from 'lucide-react';
-import { MISSION_META } from '../data/mockData.js';
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Mission Overview', icon: LayoutDashboard },
-  { id: 'telemetry', label: 'Flight Telemetry', icon: Activity },
-  { id: 'graphs', label: 'Graphs', icon: LineChart },
-  { id: 'sensors', label: 'Sensor Monitoring', icon: Cpu },
-  { id: 'gps', label: 'GPS Tracking', icon: MapPin },
-  { id: 'recovery', label: 'Payload & Recovery', icon: Umbrella },
-  { id: 'logs', label: 'Mission Logs', icon: ScrollText },
-  { id: 'settings', label: 'Settings', icon: Settings },
+  { id: 'overview', label: 'Ground Station', icon: LayoutDashboard },
+  { id: 'telemetry', label: 'Telemetry Table', icon: Table2 },
+  { id: 'graphs', label: 'Live Graphs', icon: LineChart },
+  { id: 'logs', label: 'Event Logs', icon: ScrollText },
+  { id: 'settings', label: 'Receiver & Settings', icon: Settings },
 ];
 
 export default function Sidebar({
@@ -29,8 +23,12 @@ export default function Sidebar({
   mobileOpen,
   onCloseMobile,
   unackedAlertCount,
-  linkOnline,
+  dataSourceMode,
+  receiverStatus,
 }) {
+  const isConnected = dataSourceMode === 'live' && receiverStatus === 'CONNECTED';
+  const isDemo = dataSourceMode !== 'live';
+
   const handleSelect = (id) => {
     onSelectPage(id);
     if (onCloseMobile) onCloseMobile();
@@ -40,45 +38,28 @@ export default function Sidebar({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-line/80 bg-[#060B15]/95 backdrop-blur-xl transition-transform duration-250 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-300 bg-white transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between border-b border-line/70 px-4">
+        <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
           <div className="flex items-center gap-3">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/10 shadow-glow-cyan">
-              {/* Custom AIR LIFT dual-canopy canister emblem */}
-              <svg viewBox="0 0 28 28" className="h-5 w-5 text-cyan-300" fill="none">
-                <path
-                  d="M5 12C5 7.03 9.03 3 14 3C18.97 3 23 7.03 23 12"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M8.5 12C8.5 8.96 10.96 6.5 14 6.5C17.04 6.5 19.5 8.96 19.5 12"
-                  stroke="#38BDF8"
-                  strokeWidth="1.3"
-                  strokeLinecap="round"
-                  strokeDasharray="2 2"
-                />
-                <path d="M5.5 12L12.5 19M22.5 12L15.5 19M14 12V19" stroke="currentColor" strokeWidth="1.2" opacity="0.7" />
-                <rect x="11.5" y="19" width="5" height="6.2" rx="1.4" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="1.5" />
-              </svg>
+            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-red-600 text-white">
+              <Activity className="h-5 w-5" />
             </div>
             <div>
-              <div className="font-display text-sm font-bold tracking-[0.16em] text-slate-100">
-                {MISSION_META.projectName}
+              <div className="text-sm font-bold tracking-tight text-slate-900">
+                CanSat Ground Station
               </div>
-              <div className="font-mono text-[10px] tracking-[0.12em] text-cyan-400/90">
-                KLSAT • {MISSION_META.missionId}
+              <div className="font-mono text-xs font-medium text-slate-500">
+                AIR LIFT • LoRa Monitor
               </div>
             </div>
           </div>
@@ -86,17 +67,17 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 lg:hidden"
+            className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
             aria-label="Close navigation"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Navigation Links */}
         <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-          <div className="px-3 pb-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-            Control Stations
+          <div className="px-3 pb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+            Telemetry Views
           </div>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -106,25 +87,23 @@ export default function Sidebar({
                 key={item.id}
                 type="button"
                 onClick={() => handleSelect(item.id)}
-                className={`group relative flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-all duration-150 ${
+                className={`relative flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
                   active
-                    ? 'border border-cyan-500/35 bg-cyan-500/10 text-cyan-200 shadow-glow-cyan'
-                    : 'border border-transparent text-slate-400 hover:border-line hover:bg-slate-800/45 hover:text-slate-100'
+                    ? 'bg-red-50 text-red-700 border border-red-200'
+                    : 'border border-transparent text-slate-700 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 {active && (
-                  <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-r bg-cyan-400" />
+                  <span className="absolute inset-y-1.5 left-0 w-1 rounded-r bg-red-600" />
                 )}
                 <span className="flex items-center gap-3">
                   <Icon
-                    className={`h-4 w-4 transition-colors ${
-                      active ? 'text-cyan-300' : 'text-slate-500 group-hover:text-cyan-400'
-                    }`}
+                    className={`h-4 w-4 ${active ? 'text-red-600' : 'text-slate-500'}`}
                   />
                   <span>{item.label}</span>
                 </span>
                 {item.id === 'logs' && unackedAlertCount > 0 && (
-                  <span className="telemetry-num inline-flex h-5 min-w-[20px] items-center justify-center rounded-full border border-amber-500/45 bg-amber-500/20 px-1.5 text-[10px] font-semibold text-amber-300">
+                  <span className="telemetry-num inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-red-600 px-1.5 text-xs font-bold text-white">
                     {unackedAlertCount}
                   </span>
                 )}
@@ -133,31 +112,48 @@ export default function Sidebar({
           })}
         </nav>
 
-        {/* Bottom Telemetry Source Card */}
-        <div className="border-t border-line/70 p-3">
-          <div className="rounded-lg border border-line/80 bg-card/70 p-3">
+        {/* Bottom Receiver Status Card */}
+        <div className="border-t border-slate-200 p-3">
+          <div
+            className={`rounded-md border p-3 ${
+              isConnected
+                ? 'border-emerald-300 bg-emerald-50'
+                : isDemo
+                ? 'border-amber-300 bg-amber-50'
+                : 'border-red-300 bg-red-50'
+            }`}
+          >
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-400">
-                Data Adapter
+              <span className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                Receiver
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold ${
-                  linkOnline ? 'text-emerald-400' : 'text-red-400'
+                className={`inline-flex items-center gap-1.5 font-mono text-xs font-bold ${
+                  isConnected
+                    ? 'text-emerald-800'
+                    : isDemo
+                    ? 'text-amber-800'
+                    : 'text-red-700'
                 }`}
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    linkOnline ? 'bg-emerald-400 pulse-dot' : 'bg-red-500 pulse-dot'
+                  className={`h-2 w-2 rounded-full ${
+                    isConnected
+                      ? 'bg-emerald-600'
+                      : isDemo
+                      ? 'bg-amber-600'
+                      : 'bg-red-600'
                   }`}
                 />
-                {linkOnline ? 'SIM OK' : 'FAULT'}
+                {isConnected ? 'LIVE' : isDemo ? 'DEMO' : 'OFFLINE'}
               </span>
             </div>
-            <div className="mt-1.5 font-mono text-[11px] font-medium text-cyan-300">
-              MOCK TELEMETRY (PHASE 1)
-            </div>
-            <div className="mt-1 text-[11px] leading-snug text-slate-500">
-              Illustrative data only. Ready for FastAPI WebSocket upgrade.
+            <div className="mt-1.5 text-xs leading-snug text-slate-700">
+              {isConnected
+                ? 'Connected to Python FastAPI WebSocket backend.'
+                : isDemo
+                ? 'Offline test data active. Real hardware receiver is NOT connected.'
+                : 'No live WebSocket connection to ground receiver.'}
             </div>
           </div>
         </div>

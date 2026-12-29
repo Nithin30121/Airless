@@ -5,21 +5,15 @@ import Sidebar from './components/Sidebar.jsx';
 import Overview from './pages/Overview.jsx';
 import Telemetry from './pages/Telemetry.jsx';
 import Graphs from './pages/Graphs.jsx';
-import Sensors from './pages/Sensors.jsx';
-import GPSTracking from './pages/GPSTracking.jsx';
-import PayloadRecovery from './pages/PayloadRecovery.jsx';
 import MissionLogs from './pages/MissionLogs.jsx';
 import Settings from './pages/Settings.jsx';
 
 const PAGE_TITLES = {
-  overview: 'Mission Overview',
-  telemetry: 'Flight Telemetry',
-  graphs: 'Telemetry Graphs',
-  sensors: 'Sensor Monitoring',
-  gps: 'GPS Tracking',
-  recovery: 'Payload & Recovery',
-  logs: 'Mission Logs & Alerts',
-  settings: 'Simulation & System Settings',
+  overview: 'CanSat Ground Station',
+  telemetry: 'Telemetry Table',
+  graphs: 'Live Graphs',
+  logs: 'Event Logs & Warnings',
+  settings: 'Receiver & Settings',
 };
 
 export default function App() {
@@ -37,53 +31,38 @@ export default function App() {
           <Overview
             frame={sim.currentFrame}
             history={sim.history}
-            alerts={sim.alerts}
-            onAcknowledgeAlert={sim.acknowledgeAlert}
-            onClearAckAlerts={sim.clearAcknowledgedAlerts}
+            telemetryRecords={sim.telemetryRecords}
+            dataSourceMode={sim.dataSourceMode}
+            wsUrl={sim.wsUrl}
+            receiverStatus={sim.receiverStatus}
+            receiverDetail={sim.receiverDetail}
+            onConnectReceiver={sim.connectReceiver}
+            onDisconnectReceiver={sim.disconnectReceiver}
+            onSwitchToDemo={sim.switchToDemoMode}
+            receivedPackets={sim.receivedPackets}
+            lostPackets={sim.lostPackets}
+            corruptedPackets={sim.corruptedPackets}
+            packetReceptionRate={sim.packetReceptionRate}
+            lastPacket={sim.lastPacket}
+            commWarning={sim.commWarning}
             unitSystem={unitSystem}
             showGrid={showGrid}
-            onNavigate={setActivePage}
           />
         );
       case 'telemetry':
         return (
           <Telemetry
             frame={sim.currentFrame}
-            history={sim.history}
             telemetryRecords={sim.telemetryRecords}
+            dataSourceMode={sim.dataSourceMode}
             unitSystem={unitSystem}
-            showGrid={showGrid}
           />
         );
       case 'graphs':
         return (
           <Graphs
             history={sim.history}
-            unitSystem={unitSystem}
-            showGrid={showGrid}
-          />
-        );
-      case 'sensors':
-        return (
-          <Sensors
-            frame={sim.currentFrame}
-            history={sim.history}
-            showGrid={showGrid}
-          />
-        );
-      case 'gps':
-        return (
-          <GPSTracking
-            frame={sim.currentFrame}
-            droneTrack={sim.droneTrack}
-            payloadTrack={sim.payloadTrack}
-          />
-        );
-      case 'recovery':
-        return (
-          <PayloadRecovery
-            frame={sim.currentFrame}
-            history={sim.history}
+            dataSourceMode={sim.dataSourceMode}
             unitSystem={unitSystem}
             showGrid={showGrid}
           />
@@ -122,19 +101,23 @@ export default function App() {
   };
 
   return (
-    <div className="mission-bg flex min-h-screen w-full text-slate-100">
+    <div className="mission-bg flex min-h-screen w-full text-slate-900">
       <Sidebar
         activePage={activePage}
         onSelectPage={setActivePage}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         unackedAlertCount={sim.unackedAlertCount}
-        linkOnline={sim.currentFrame.linkOnline}
+        dataSourceMode={sim.dataSourceMode}
+        receiverStatus={sim.receiverStatus}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <Header
           frame={sim.currentFrame}
+          dataSourceMode={sim.dataSourceMode}
+          receiverStatus={sim.receiverStatus}
+          lastPacket={sim.lastPacket}
           isRunning={sim.isRunning}
           speed={sim.speed}
           onStart={sim.start}

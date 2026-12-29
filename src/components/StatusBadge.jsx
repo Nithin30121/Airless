@@ -2,28 +2,28 @@ import React from 'react';
 
 const VARIANT_STYLES = {
   nominal: {
-    pill: 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300',
-    dot: 'bg-emerald-400 text-emerald-400 shadow-glow-green',
+    pill: 'border-emerald-600/35 bg-emerald-50 text-emerald-800',
+    dot: 'bg-emerald-600 text-emerald-600',
   },
   warning: {
-    pill: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
-    dot: 'bg-amber-400 text-amber-400 shadow-glow-amber',
+    pill: 'border-amber-600/35 bg-amber-50 text-amber-800',
+    dot: 'bg-amber-600 text-amber-600',
   },
   critical: {
-    pill: 'border-red-500/45 bg-red-500/12 text-red-300',
-    dot: 'bg-red-500 text-red-500 shadow-glow-red',
+    pill: 'border-red-600/40 bg-red-50 text-red-700',
+    dot: 'bg-red-600 text-red-600',
   },
   info: {
-    pill: 'border-cyan-500/35 bg-cyan-500/10 text-cyan-300',
-    dot: 'bg-cyan-400 text-cyan-400 shadow-glow-cyan',
+    pill: 'border-sky-600/35 bg-sky-50 text-sky-800',
+    dot: 'bg-sky-600 text-sky-600',
   },
   neutral: {
-    pill: 'border-slate-600/50 bg-slate-800/60 text-slate-300',
-    dot: 'bg-slate-400 text-slate-400',
+    pill: 'border-slate-300 bg-slate-100 text-slate-700',
+    dot: 'bg-slate-500 text-slate-500',
   },
   violet: {
-    pill: 'border-violet-500/40 bg-violet-500/10 text-violet-300',
-    dot: 'bg-violet-400 text-violet-400',
+    pill: 'border-violet-600/35 bg-violet-50 text-violet-800',
+    dot: 'bg-violet-600 text-violet-600',
   },
 };
 
@@ -37,16 +37,16 @@ export default function StatusBadge({
   const style = VARIANT_STYLES[variant] || VARIANT_STYLES.neutral;
   const sizeClass =
     size === 'xs'
-      ? 'px-2 py-0.5 text-[10px] tracking-[0.12em]'
+      ? 'px-2.5 py-0.5 text-xs tracking-[0.06em]'
       : size === 'lg'
-      ? 'px-3.5 py-1.5 text-xs tracking-[0.12em]'
-      : 'px-2.5 py-1 text-[11px] tracking-[0.1em]';
+      ? 'px-4 py-1.5 text-sm tracking-[0.08em]'
+      : 'px-3 py-1 text-xs tracking-[0.08em]';
 
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border font-mono font-semibold uppercase whitespace-nowrap ${sizeClass} ${style.pill} ${className}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${style.dot} ${pulse ? 'pulse-dot' : ''}`} />
+      <span className={`h-2 w-2 rounded-full ${style.dot} ${pulse ? 'pulse-dot' : ''}`} />
       <span>{label}</span>
     </span>
   );
