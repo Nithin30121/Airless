@@ -5,6 +5,7 @@ import Sidebar from './components/Sidebar.jsx';
 import Overview from './pages/Overview.jsx';
 import Telemetry from './pages/Telemetry.jsx';
 import Graphs from './pages/Graphs.jsx';
+import GyroscopeOrientation from './pages/GyroscopeOrientation.jsx';
 import MissionLogs from './pages/MissionLogs.jsx';
 import Settings from './pages/Settings.jsx';
 
@@ -12,6 +13,7 @@ const PAGE_TITLES = {
   overview: 'CanSat Ground Station',
   telemetry: 'Telemetry Table',
   graphs: 'Live Graphs',
+  orientation: 'Gyroscope Orientation',
   logs: 'Event Logs & Warnings',
   settings: 'Receiver & Settings',
 };
@@ -65,6 +67,14 @@ export default function App() {
             dataSourceMode={sim.dataSourceMode}
             unitSystem={unitSystem}
             showGrid={showGrid}
+          />
+        );
+      case 'orientation':
+        return (
+          <GyroscopeOrientation
+            frame={sim.currentFrame}
+            dataSourceMode={sim.dataSourceMode}
+            isRunning={sim.isRunning}
           />
         );
       case 'logs':

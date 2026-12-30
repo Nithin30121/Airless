@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Activity,
+  Compass,
   LayoutDashboard,
   LineChart,
   ScrollText,
@@ -13,6 +14,7 @@ const NAV_ITEMS = [
   { id: 'overview', label: 'Ground Station', icon: LayoutDashboard },
   { id: 'telemetry', label: 'Telemetry Table', icon: Table2 },
   { id: 'graphs', label: 'Live Graphs', icon: LineChart },
+  { id: 'orientation', label: 'Gyroscope Orientation', icon: Compass },
   { id: 'logs', label: 'Event Logs', icon: ScrollText },
   { id: 'settings', label: 'Receiver & Settings', icon: Settings },
 ];
